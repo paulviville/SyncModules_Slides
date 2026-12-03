@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>SyncModules — slides</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+	<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- ============================================================ 1. Title -->
+<section>
+	<div class="cols-wide" style="align-items:center">
+		<div>
+			<div class="kicker">Shared 3D scenes · Collaboration · XR</div>
+			<h1 style="margin-bottom:0.2em">SyncModules</h1>
+			<p style="font-size:0.85em;color:var(--ink-2);margin-top:0">Small synchronized modules, and the views and GUIs built on them</p>
+			<p style="font-size:0.62em;margin-top:1.6em"><b>[Author]</b><br><span class="muted">[Affiliation] · [Event, date]</span></p>
+		</div>
+		<svg class="diagram" viewBox="0 0 420 380" aria-label="Three clients sharing the same modules">
+			<g font-size="15" text-anchor="middle">
+				<line x1="210" y1="190" x2="80" y2="80" stroke="#e3e1dc" stroke-width="3"/>
+				<line x1="210" y1="190" x2="340" y2="80" stroke="#e3e1dc" stroke-width="3"/>
+				<line x1="210" y1="190" x2="210" y2="320" stroke="#e3e1dc" stroke-width="3"/>
+				<rect x="150" y="160" width="120" height="60" rx="10" fill="#fdeee6" stroke="#eb6834" stroke-width="2"/>
+				<text x="210" y="196" fill="#eb6834" font-weight="600" font-size="17">instance</text>
+				<g><rect x="20" y="40" width="120" height="80" rx="10" fill="#fff" stroke="#2a78d6" stroke-width="2"/><text x="80" y="72" fill="#2a78d6" font-weight="600">sidebar</text><text x="80" y="95" fill="#5f5e5a" font-size="13">TUI client</text></g>
+				<g><rect x="280" y="40" width="120" height="80" rx="10" fill="#fff" stroke="#7048e8" stroke-width="2"/><text x="340" y="72" fill="#7048e8" font-weight="600">headset</text><text x="340" y="95" fill="#5f5e5a" font-size="13">XR client</text></g>
+				<g><rect x="150" y="290" width="120" height="80" rx="10" fill="#fff" stroke="#2f9e44" stroke-width="2"/><text x="210" y="322" fill="#2f9e44" font-weight="600">monitor</text><text x="210" y="345" fill="#5f5e5a" font-size="13">cameras grid</text></g>
+			</g>
+		</svg>
+	</div>
+	<aside class="notes">One scene, several clients of different kinds: a desktop sidebar, a headset, a monitor. They all hold the same modules.</aside>
+</section>
+
+<!-- ============================================================ 2. Problem -->
+<section>
+	<div class="kicker">Context</div>
+	<h2>Many clients, one shared state</h2>
+	<div class="cols">
+		<ul style="font-size:0.8em">
+			<li>Several users, several devices: desktop, headset, monitoring screen</li>
+			<li>They must see the <b>same scene</b>: objects, transforms, lights, cameras, values</li>
+			<li>Each client shows it its own way: three.js scene, sidebar, XR controllers</li>
+			<li>Features are added over time, by different people</li>
+		</ul>
+		<div class="card">
+			<h3>So: split the state into small modules</h3>
+			<p>Each module is one piece of shared state with its own commands. Clients only exchange the commands; every client applies them to its own copy.</p>
+			<p class="muted">Peers never share memory: they share <b>messages</b>.</p>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 3. Module synchronisable -->
+<section data-module-demo>
+	<div class="kicker">The idea</div>
+	<h2>A synchronizable module</h2>
+	<div class="cols-wide" style="grid-template-columns:1.7fr 1fr;gap:24px">
+		<div>
+			<svg class="diagram module-demo" viewBox="0 0 760 356" aria-label="A module: input, state and output, a GUI listening to it, controls calling it">
+				<defs>
+					<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1e"/></marker>
+					<marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f5e5a"/></marker>
+					<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f9e44"/></marker>
+					<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
+				</defs>
+				<rect x="60" y="20" width="400" height="310" rx="14" fill="#efeeea" stroke="#5f5e5a" stroke-width="2"/>
+				<text x="260" y="54" text-anchor="middle" font-size="20" font-weight="600" fill="#1f1f1e">Module</text>
+				<text x="260" y="314" text-anchor="middle" font-size="15" fill="#5f5e5a" font-family="Consolas, monospace">UUID · type · label · lock</text>
+				<rect x="85" y="90" width="110" height="46" rx="8" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
+				<text x="140" y="119" text-anchor="middle" font-size="17">input</text>
+				<rect x="85" y="215" width="110" height="46" rx="8" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
+				<text x="140" y="244" text-anchor="middle" font-size="17">output</text>
+				<ellipse cx="330" cy="175" rx="105" ry="68" fill="#fff" stroke="#5f5e5a" stroke-width="2" stroke-dasharray="7 6"/>
+				<text x="330" y="153" text-anchor="middle" font-size="17">state + logic</text>
+				<text x="330" y="181" text-anchor="middle" font-size="16" font-weight="600" font-family="Consolas, monospace" data-state-value>value = 0.30</text>
+				<text x="330" y="205" text-anchor="middle" font-size="12" fill="#5f5e5a" font-family="Consolas, monospace">updateValue( v, sync )</text>
+
+				<g fill="none" stroke-width="2">
+					<path data-path="in" d="M2,113 L83,113" stroke="#1f1f1e" marker-end="url(#arr)"/>
+					<path data-path="inToState" d="M195,113 C235,100 252,108 264,125" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
+					<path data-path="stateToOut" d="M268,226 C245,242 225,240 197,238" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
+					<path data-path="out" d="M83,238 L2,238" stroke="#1f1f1e" marker-end="url(#arr)"/>
+					<path data-path="toGui" d="M420,140 C480,100 515,95 546,98" stroke="#2f9e44" marker-end="url(#arrg)"/>
+					<path data-path="fromControls" d="M548,272 C500,272 462,248 426,212" stroke="#e03131" marker-end="url(#arrr)"/>
+				</g>
+				<text x="4" y="100" font-size="13" fill="#eb6834">commands</text>
+				<text x="4" y="262" font-size="13" fill="#eb6834">commands</text>
+				<text x="474" y="96" font-size="13" fill="#2f9e44" font-family="Consolas, monospace">onChange</text>
+				<text x="470" y="346" font-size="13" fill="#e03131" font-family="Consolas, monospace">setX( v, true )</text>
+
+				<ellipse cx="640" cy="95" rx="92" ry="54" fill="#e7f5ea" stroke="#2f9e44" stroke-width="2"/>
+				<text x="640" y="78" text-anchor="middle" font-size="19" font-weight="650" fill="#2f9e44">GUI · views</text>
+				<rect x="585" y="91" width="110" height="12" rx="6" fill="#fff" stroke="#2f9e44"/>
+				<rect x="585" y="91" width="33" height="12" rx="6" fill="#2f9e44" data-gui-bar data-width="110"/>
+				<text x="640" y="127" text-anchor="middle" font-size="14" font-family="Consolas, monospace" data-gui-value>0.30</text>
+
+				<ellipse cx="640" cy="272" rx="92" ry="54" fill="#fdeaea" stroke="#e03131" stroke-width="2"/>
+				<text x="640" y="262" text-anchor="middle" font-size="19" font-weight="650" fill="#e03131">controls</text>
+				<text x="640" y="284" text-anchor="middle" font-size="13" fill="#5f5e5a">slider · gizmo</text>
+				<text x="640" y="301" text-anchor="middle" font-size="13" fill="#5f5e5a">physics · AI · animation</text>
+			</svg>
+			<div class="controls-row" style="margin-top:0.4em">
+				<label><span class="ctrl">control</span> <input type="range" data-control min="0" max="1" step="0.01" value="0.3"></label>
+				<button data-controller>controller: animate</button>
+				<button data-receive>receive a command</button>
+			</div>
+		</div>
+		<div>
+			<ul style="font-size:0.6em">
+				<li><b>data</b>: number, vec3, transform, color, glb, image…</li>
+				<li><b>commands</b>: named changes, the only thing sent</li>
+				<li>a <b>UUID</b>: the same module on every peer</li>
+				<li><b>its own logic</b>, <b>no interdependence</b> with other modules</li>
+				<li><span class="gui">GUI / views</span> listen: per client</li>
+				<li><span class="ctrl">controls</span> call <code>setX( v, true )</code>: per client</li>
+			</ul>
+			<p style="font-size:0.58em;margin:0.5em 0 0">→ Features fully separated: adding a module touches nothing else.</p>
+			<div class="demo-log module-log" style="height:150px"></div>
+		</div>
+	</div>
+	<aside class="notes">A real ScalarModule. The control slider (on release) and the controller call updateValue( v, true ): the GUI is notified and the command goes out. "Receive a command" calls input( payload ): same method with sync = false, the GUI is notified, nothing goes out. Module shared, views and controllers chosen by each client: visual and logical asymmetry.</aside>
+</section>
+
+<!-- ============================================================ 4. Three layers -->
+<section>
+	<div class="kicker">Architecture</div>
+	<h2>Three libraries: Modules, Views, GUIs</h2>
+	<div class="cols-3">
+		<div class="card module">
+			<h3>SyncModules</h3>
+			<p>The shared state. No dependencies, pure ES modules: runs in browsers and in Node (the server).</p>
+			<p><code>ModuleCore</code>, <code>ModulesRegistry</code>, <code>ModuleTypes</code>, ~25 module types</p>
+		</div>
+		<div class="card view">
+			<h3>SyncModulesViews</h3>
+			<p>three.js: one <code>Object3D</code> per module, updated when the module changes.</p>
+			<p><code>ViewCore</code>, <code>ViewsRegistry</code>, <code>ViewTypes</code>, plus controllers (gizmo, orbit, glb import)</p>
+		</div>
+		<div class="card gui">
+			<h3>SyncModulesTUI</h3>
+			<p>lil-gui sidebar: one folder per module, label, lock and delete in each.</p>
+			<p><code>GUICore</code>, <code>GUIRegistry</code>, <code>GUITypes</code></p>
+		</div>
+	</div>
+	<div class="chain" style="justify-content:center;margin-top:1.1em">
+		<div class="step gui"><b>GUI</b>user edits</div><div class="arrow">→ setX( v, <b>true</b> ) →</div>
+		<div class="step module"><b>Module</b>state</div><div class="arrow">→ onChange →</div>
+		<div class="step view"><b>View</b>scene updated</div>
+	</div>
+	<p class="note center" style="margin-top:0.8em">Views and GUIs <b>listen</b> to modules and <b>call</b> their methods. They are never synchronized themselves: each client picks its own.</p>
+	<aside class="notes">Rule of the workspace: modules are only edited in SyncModules, views in SyncModulesViews, GUIs in SyncModulesTUI. Clients include them as submodules.</aside>
+</section>
+
+<!-- ============================================================ 5. One change -->
+<section>
+	<div class="kicker">Architecture</div>
+	<h2>One change, end to end</h2>
+	<div class="cols-narrow">
+<pre><code>updateValue ( value, sync = false ) {
+	this.#value = value;                  <span class="c">// 1</span>
+	this.onChange( this.commands.updateValue,
+		{ value: this.value } );          <span class="c">// 2</span>
+	if ( sync ) {
+		this.output( this.commands.updateValue,
+			{ value } );                  <span class="c">// 3</span>
+	}
+}
+
+<span class="c">// constructor: received command, no sync</span>
+this.setOnCommand( this.commands.updateValue,
+	( { value } ) => this.updateValue( value ) );</code></pre>
+		<ol class="steps">
+			<li>The method updates the module's state</li>
+			<li class="fragment">It calls the <b>change</b> listeners: views and GUIs redraw — <code>onChange( command, data )</code></li>
+			<li class="fragment">With <code>sync = true</code> it sends the <b>command</b>: <code>output( command, data )</code> → a payload</li>
+			<li class="fragment">On every other peer, <code>input( payload )</code> calls <b>the same method</b> with <code>sync = false</code>: applied and notified, <b>never sent back</b></li>
+			<li class="fragment">Changes and commands carry the <b>same data</b>: a view does not care whether a change is local or remote</li>
+		</ol>
+	</div>
+	<aside class="notes">One method per property. No echo loops: what comes from the network is applied with sync false.</aside>
+</section>
+
+<!-- ============================================================ 6. Payload -->
+<section>
+	<div class="kicker">Architecture</div>
+	<h2>The payload is the only thing that travels</h2>
+	<div class="cols">
+<pre><code>{
+	moduleUUID: <span class="s">"5b1e…c2"</span>,
+	timestamp: 1764795123456,
+	command: <span class="s">"UPDATE_TRANSFORM"</span>,
+	data: {
+		transform: {
+			translation: [ 0, 1, 0 ],
+			rotation: [ 0, 0, 0, 1 ],
+			scale: [ 1, 1, 1 ]
+		}
+	}
+}</code></pre>
+		<ul style="font-size:0.68em">
+			<li><code>moduleUUID</code>: which module, the same on every peer</li>
+			<li><code>command</code>: a string from the module class's <code>static commands</code></li>
+			<li><code>data</code>: command dependent, the same shape as the change data</li>
+			<li>Command strings and data shapes <b>are the wire format</b>: never renamed, never reshaped — new commands and new fields are added instead</li>
+			<li class="muted">Every module also has <code>SET_STATE</code>, <code>SET_LABEL</code>, <code>SET_LOCK</code></li>
+		</ul>
+	</div>
+</section>
+
+<!-- ============================================================ 7. Registry -->
+<section>
+	<div class="kicker">Architecture</div>
+	<h2>The registry is a module too</h2>
+	<div class="cols">
+		<div>
+			<ul style="font-size:0.7em">
+				<li><code>ModulesRegistry</code> holds every module of an instance, by UUID</li>
+				<li>It is itself a module, with a <b>fixed UUID</b> <code>00000000-…-0000</code>: its commands are <code>ADD_MODULE { type, UUID, label }</code> and <code>REMOVE_MODULE { UUID }</code></li>
+				<li><code>ModuleTypes</code> maps a type name to its class: each module file registers itself when imported (<code>index.js</code> imports all)</li>
+				<li>A peer that receives an unknown type ignores it, with a warning</li>
+			</ul>
+		</div>
+<pre><code><span class="k">import</span> ModulesRegistry, { TransformModule }
+	<span class="k">from</span> <span class="s">"./SyncModules/index.js"</span>;
+
+<span class="c">// every payload of every module goes out here</span>
+<span class="k">const</span> registry = <span class="k">new</span> ModulesRegistry(
+	( payload ) => network.send( payload ) );
+
+<span class="k">const</span> transform = registry.addModule(
+	TransformModule.type, crypto.randomUUID( ), <span class="k">true</span> );
+transform.updateTransform(
+	{ translation: [ 0, 1, 0 ] }, <span class="k">true</span> );
+
+<span class="c">// incoming payloads</span>
+network.onPayload = ( payload ) =>
+	registry.getModule( payload.moduleUUID )
+		?.input( payload );</code></pre>
+	</div>
+	<aside class="notes">The whole client side of the sync is these lines: one output function, one input routing.</aside>
+</section>
+
+<!-- ============================================================ 8. Life cycle -->
+<section data-sequence>
+	<div class="kicker">Architecture</div>
+	<h2>Life cycle of a module</h2>
+	<svg class="diagram sequence" viewBox="0 0 1180 470" aria-label="Sequence: creation, change, late join, removal" style="max-height:440px">
+		<defs><marker id="arr-seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1e"/></marker></defs>
+		<g font-size="16" text-anchor="middle">
+			<g font-weight="600">
+				<rect x="90" y="0" width="140" height="38" rx="8" fill="#e8f1fc"/><text x="160" y="25" fill="#2a78d6">Client A</text>
+				<rect x="420" y="0" width="140" height="38" rx="8" fill="#fdeee6"/><text x="490" y="25" fill="#eb6834">Server</text>
+				<rect x="750" y="0" width="140" height="38" rx="8" fill="#f0ebfd"/><text x="820" y="25" fill="#7048e8">Client B</text>
+			</g>
+			<g stroke="#e3e1dc" stroke-width="2"><line x1="160" y1="38" x2="160" y2="465"/><line x1="490" y1="38" x2="490" y2="465"/><line x1="820" y1="38" x2="820" y2="465"/></g>
+			<g fill="#1f1f1e" font-family="Consolas, monospace" font-size="14">
+				<g class="fragment" data-phase>
+					<g data-step><text x="300" y="118" font-family="Inter, sans-serif" font-size="13" fill="#8a8984" text-anchor="start">1 · creation</text></g>
+					<g data-step><rect x="12" y="52" width="280" height="26" rx="5" fill="#f3f2ef"/><text x="152" y="70">addModule( type, UUID, true )</text></g>
+					<g data-step data-color="#2a78d6"><line x1="160" y1="96" x2="485" y2="96" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="325" y="89">ADD_MODULE { type, UUID }</text></g>
+					<g data-step data-color="#eb6834"><line x1="490" y1="96" x2="815" y2="96" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="655" y="89">ADD_MODULE</text></g>
+				</g>
+				<g class="fragment" data-phase>
+					<g data-step><text x="590" y="194" font-family="Inter, sans-serif" font-size="13" fill="#8a8984" text-anchor="start">2 · change</text></g>
+					<g data-step><rect x="12" y="120" width="280" height="26" rx="5" fill="#f3f2ef"/><text x="152" y="138">setX( value, true )</text></g>
+					<g data-step data-color="#2a78d6"><line x1="160" y1="166" x2="485" y2="166" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="325" y="159">SET_X { x }</text></g>
+					<g data-step><rect x="400" y="176" width="180" height="26" rx="5" fill="#fdeee6"/><text x="490" y="194">copy applies it</text></g>
+					<g data-step data-color="#eb6834"><line x1="490" y1="222" x2="815" y2="222" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="655" y="215">SET_X ( sends nothing back )</text></g>
+				</g>
+				<g class="fragment" data-phase>
+					<g data-step font-family="Inter, sans-serif" font-weight="600" font-size="16"><rect x="1010" y="0" width="140" height="38" rx="8" fill="#e7f5ea"/><text x="1080" y="25" fill="#2f9e44">Late joiner</text><line x1="1080" y1="38" x2="1080" y2="465" stroke="#e3e1dc" stroke-width="2"/></g>
+					<g data-step><text x="590" y="282" font-family="Inter, sans-serif" font-size="13" fill="#8a8984" text-anchor="start">3 · late join</text></g>
+					<g data-step data-color="#2f9e44"><line x1="1080" y1="262" x2="495" y2="262" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="785" y="255">INSTANCE_JOIN</text></g>
+					<g data-step data-color="#eb6834"><line x1="490" y1="300" x2="1075" y2="300" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="785" y="293">registry SET_STATE, then each module SET_STATE</text></g>
+				</g>
+				<g class="fragment" data-phase>
+					<g data-step><text x="300" y="348" font-family="Inter, sans-serif" font-size="13" fill="#8a8984" text-anchor="start">4 · removal</text></g>
+					<g data-step><rect x="12" y="330" width="280" height="26" rx="5" fill="#f3f2ef"/><text x="152" y="348">removeModule( UUID, true )</text></g>
+					<g data-step data-color="#2a78d6"><line x1="160" y1="376" x2="485" y2="376" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="325" y="369">REMOVE_MODULE { UUID }</text></g>
+					<g data-step data-color="#eb6834" data-with-next><line x1="490" y1="410" x2="815" y2="410" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="655" y="403">REMOVE_MODULE</text></g>
+					<g data-step data-color="#eb6834"><line x1="490" y1="440" x2="1075" y2="440" stroke="#1f1f1e" stroke-width="1.5" marker-end="url(#arr-seq)"/><text x="785" y="433">REMOVE_MODULE</text></g>
+				</g>
+			</g>
+		</g>
+	</svg>
+	<div class="controls-row" style="margin-top:0.2em">
+		<button data-play>▶ play all</button>
+		<span>Or step through with → : creation, change, late join, removal.</span>
+	</div>
+	<aside class="notes">Each step (→) plays one phase. Late join: setState applies only the fields present, so states from older peers still work. Removal: views and GUIs remove theirs first, while the module still exists, then module.delete clears its listeners.</aside>
+</section>
+
+<!-- ============================================================ 9. Views and GUIs -->
+<section>
+	<div class="kicker">Views and GUIs</div>
+	<h2>Views and GUIs mirror the registry</h2>
+	<div class="cols-wide">
+		<div>
+			<ul style="font-size:0.66em">
+				<li><code>ViewsRegistry</code> (an <code>Object3D</code>) and <code>GUIRegistry</code> (a lil-gui folder) listen to <code>addModule</code> / <code>removeModule</code>: <b>one view, one GUI per module</b></li>
+				<li>The class comes from <code>ViewTypes</code> / <code>GUITypes</code>: the module's type, or its <b>closest parent type</b> — a new module works at once with its parent's view and GUI</li>
+				<li><code>this.listen( change, callback )</code> subscribes until <code>delete( )</code>; the constructor applies the current state (late joiners)</li>
+				<li>Views of <code>ObjectModule</code>s are placed under the view of their parent: the three.js graph follows the module graph</li>
+				<li>GUIs send user edits with <code>sync = true</code>; views usually only display</li>
+			</ul>
+		</div>
+		<div>
+			<table>
+				<tr><th>Module</th><th>View</th><th>GUI</th></tr>
+				<tr><td>ScalarModule</td><td class="muted">ViewCore</td><td>ScalarGUI</td></tr>
+				<tr><td>TransformModule</td><td>TransformView</td><td>TransformGUI</td></tr>
+				<tr><td>ObjectModule</td><td>ObjectView</td><td>ObjectGUI</td></tr>
+				<tr><td>MeshModule</td><td>MeshView</td><td>MeshGUI</td></tr>
+				<tr><td>PointLightModule</td><td>PointLightView</td><td>PointLightGUI</td></tr>
+				<tr><td>ColorModule <span class="muted">(new)</span></td><td class="muted">ViewCore</td><td class="muted">GUICore</td></tr>
+			</table>
+			<p class="note" style="margin-top:0.6em">Grey: fallback to a parent type.</p>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 10. Writing a view / GUI -->
+<section>
+	<div class="kicker">Views and GUIs</div>
+	<h2>A view and a GUI for one module</h2>
+	<div class="cols">
+<pre><code><span class="k">export default class</span> LightView <span class="k">extends</span> ObjectView {
+	<span class="k">static</span> type = LightModule.type;
+
+	setCallbacks ( ) {
+		<span class="k">super</span>.setCallbacks( );
+		<span class="k">this</span>.listen( <span class="k">this</span>.module.commands.setColor,
+			( { color } ) =>
+				<span class="k">this</span>.light?.color.fromArray( color ) );
+	}
+
+	delete ( ) {
+		<span class="k">super</span>.delete( );
+		<span class="k">this</span>.light?.dispose( );
+	}
+}
+ViewTypes.register( LightView );</code></pre>
+<pre><code><span class="k">export default class</span> ScalarGUI <span class="k">extends</span> GUICore {
+	<span class="k">static</span> type = ScalarModule.type;
+
+	constructor ( module, parent ) {
+		<span class="k">super</span>( module, parent );
+		<span class="k">this</span>.params.value = module.value;
+		<span class="k">this</span>.folder.add( <span class="k">this</span>.params, <span class="s">"value"</span>, 0, 1 )
+			.onChange( ( value ) =>
+				module.updateValue( value, <span class="k">true</span> ) );
+	}
+
+	setCallbacks ( ) {
+		<span class="k">super</span>.setCallbacks( );
+		<span class="k">this</span>.listen( <span class="k">this</span>.module.commands.updateValue,
+			( { value } ) => <span class="k">this</span>.params.value = value );
+	}
+}
+GUITypes.register( ScalarGUI );</code></pre>
+	</div>
+	<p class="note">Simplified. Same pattern on both sides: <code>static type</code>, listen in <code>setCallbacks</code>, register the class. GUIs redraw after each callback, no polling.</p>
+</section>
+
+<!-- ============================================================ 11. Server -->
+<section>
+	<div class="kicker">Networking</div>
+	<h2>Through a server</h2>
+	<div class="cols-wide">
+		<div>
+			<ul style="font-size:0.66em">
+				<li><code>SyncModules_Server</code>: Node + WebSocket. It imports <code>SyncModules/index.js</code>, so it knows every module type</li>
+				<li>One <b>instance</b> = one shared scene: a server copy of the modules (<code>ModulesRegistry</code>) and its users</li>
+				<li>Each <code>MODULE</code> payload is <b>applied to the copy</b>, then <b>forwarded</b> to the other users of the instance</li>
+				<li>A user who joins late receives the <b>copy's state</b>: registry first, then each module</li>
+				<li>The server only relays and stores: it never originates changes, except in answer to a command (ping, <code>INSTANCE_CLEAR</code>)</li>
+			</ul>
+		</div>
+		<div class="card net">
+			<h3>Protocol</h3>
+			<p>First message: <code>{ UUID }</code>. Then <code>{ scope, senderUUID, payload }</code>, JSON.</p>
+			<p><b>SYSTEM</b>: <code>INSTANCE_LIST</code>, <code>_ADD</code>, <code>_REMOVE</code>, <code>_JOIN</code>, <code>_LEAVE</code>, <code>_CLEAR</code></p>
+			<p><b>MODULE</b>: a SyncModules payload</p>
+			<p class="muted">Default instance <code>00000000-…</code>, joined on connection. Malformed messages are ignored with a warning.</p>
+		</div>
+	</div>
+	<aside class="notes">The server is just another peer holding a ModulesRegistry; the difference is that it is always there, so it holds the reference state.</aside>
+</section>
+
+<!-- ============================================================ 12. Peer to peer -->
+<section>
+	<div class="kicker">Networking</div>
+	<h2>Or peer to peer</h2>
+	<div class="cols">
+		<div>
+			<p style="font-size:0.7em">The modules do not know the network. A registry only needs:</p>
+			<ul style="font-size:0.66em">
+				<li>an <b>output function</b> to send its payloads,</li>
+				<li>something that calls <code>input( payload )</code> on received ones,</li>
+				<li><code>outputState( )</code> to bring a newcomer up to date.</li>
+			</ul>
+			<p style="font-size:0.66em">With a direct transport (WebRTC data channels, <code>BroadcastChannel</code> between tabs, in-memory for tests), every peer sends its payloads <b>to every other peer</b>; a newcomer gets the state <b>from a peer already there</b>.</p>
+		</div>
+		<div>
+<pre><code><span class="c">// each peer, for each connection to another peer</span>
+<span class="k">const</span> registry = <span class="k">new</span> ModulesRegistry(
+	( payload ) => channels.forEach( channel =>
+		channel.send( JSON.stringify( payload ) ) ) );
+
+channel.onmessage = ( { data } ) => {
+	<span class="k">const</span> payload = JSON.parse( data );
+	registry.getModule( payload.moduleUUID )
+		?.input( payload );
+};
+
+<span class="c">// a newcomer: send it our state</span>
+channel.send( JSON.stringify( registry.outputState( ) ) );
+<span class="k">for</span> ( <span class="k">const</span> module <span class="k">of</span> registry.modules.values( ) )
+	channel.send( JSON.stringify( module.outputState( ) ) );</code></pre>
+		</div>
+	</div>
+	<p class="note">Same modules, same views, same GUIs: only the transport changes. The test client already runs peers in memory this way (<code>TestPeers</code>). A WebRTC transport is not written yet.</p>
+	<aside class="notes">To check before the talk: which transport we want to show (WebRTC data channel with a signalling step, or BroadcastChannel for a same-machine demo).</aside>
+</section>
+
+<!-- ============================================================ 13. Live demo -->
+<section data-sync-demo>
+	<div class="kicker">Live demo</div>
+	<h2 style="margin-bottom:0.3em">Live: real SyncModules, server or peer to peer</h2>
+	<div class="cols-wide" style="gap:20px">
+		<div>
+			<svg class="demo-topology diagram" style="height:270px"></svg>
+			<div class="demo-log"></div>
+		</div>
+		<div>
+			<div class="peers"></div>
+		</div>
+	</div>
+	<div class="controls-row">
+		<button data-mode="server">through a server</button>
+		<button data-mode="p2p">peer to peer</button>
+		<button data-join>peer C joins late</button>
+		<button data-reset>reset</button>
+		<span>Move a slider or add a module on any peer. Each hop is delayed so messages can be followed.</span>
+	</div>
+	<aside class="notes">Every peer is a real ModulesRegistry from ../SyncModules, with a tiny GUI registry. Server mode: the relay applies the payloads to its copy and forwards them, the late joiner gets the copy's state. Peer to peer: every peer sends to every other, the late joiner gets A's state.</aside>
+</section>
+
+<!-- ============================================================ 14. Comparison -->
+<section>
+	<div class="kicker">Networking</div>
+	<h2>Server or peer to peer</h2>
+	<table style="font-size:0.58em">
+		<tr><th></th><th><span class="net">Server</span> (implemented)</th><th>Peer to peer</th></tr>
+		<tr><td>Messages per change, n peers</td><td>1 up, n − 1 down</td><td>n − 1 from the sender</td></tr>
+		<tr><td>Late joiner state</td><td>from the server copy, always available</td><td>from any peer still there; empty when everyone left</td></tr>
+		<tr><td>Ordering</td><td>one order, the server's</td><td>each peer applies in arrival order: concurrent edits can end differently</td></tr>
+		<tr><td>Persistence</td><td>the instance outlives its users</td><td>the scene lives while one peer stays</td></tr>
+		<tr><td>Deployment</td><td>a Node server to host</td><td>signalling only (WebRTC), or none on one machine</td></tr>
+		<tr><td>Latency</td><td>two hops</td><td>one hop</td></tr>
+	</table>
+	<p class="note" style="margin-top:0.8em">In both cases: same payloads, same modules, same <code>input</code> / <code>output</code>. A mixed setup (peers that also keep a server for persistence) uses the same code.</p>
+</section>
+
+<!-- ============================================================ 14b. Distributed computation -->
+<section>
+	<div class="kicker">Uses</div>
+	<h2>Distributed computation</h2>
+	<div class="cols" style="grid-template-columns:1fr 1.45fr;gap:24px;align-items:center">
+		<div>
+			<ul style="font-size:0.62em">
+				<li><b>Specialized clients</b>: each runs only what it is good at (webcam, computer vision, physics)</li>
+				<li><b>Independent logic</b>: separate responsibilities, the computation is spread over machines</li>
+				<li>Clients meet <b>only through modules</b>: each writes the modules it computes and reads the others</li>
+				<li><b>Asymmetry</b>: <span class="gui">views</span> per client (3D, sidebar, CLI), <span class="ctrl">controllers</span> per client (physics, AI, animation)</li>
+				<li><b>Synchronized actuators</b>: triggers, buttons, sliders connected to one user's logic</li>
+			</ul>
+			<p class="note">Prototype: a user client streams its webcam, an ml5 client turns it into a skeleton, an Ammo.js client simulates primitives against it.</p>
+		</div>
+		<svg class="diagram" viewBox="0 0 720 480" aria-label="Three specialized clients sharing Stream, Skeleton and Primitives modules">
+			<defs><marker id="arr-dc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1e"/></marker></defs>
+			<g font-size="13" text-anchor="middle">
+				<!-- clients -->
+				<g font-weight="700" font-size="17">
+					<text x="200" y="28" fill="#2f9e44">CLIENT USER</text>
+					<text x="510" y="28" fill="#e03131">CLIENT ML5</text>
+					<text x="510" y="263" fill="#2a78d6">CLIENT AMMO</text>
+				</g>
+				<rect x="110" y="40" width="180" height="200" rx="8" fill="#fff" stroke="#2f9e44" stroke-width="2"/>
+				<rect x="420" y="40" width="180" height="200" rx="8" fill="#fff" stroke="#e03131" stroke-width="2"/>
+				<rect x="420" y="275" width="180" height="200" rx="8" fill="#fff" stroke="#2a78d6" stroke-width="2"/>
+				<g fill="none" stroke="#1f1f1e" stroke-dasharray="3 3">
+					<rect x="122" y="62" width="156" height="168" rx="8"/><rect x="432" y="62" width="156" height="168" rx="8"/><rect x="432" y="297" width="156" height="168" rx="8"/>
+				</g>
+				<g font-size="12" font-weight="600"><text x="200" y="80">ModulesRegistry</text><text x="510" y="80">ModulesRegistry</text><text x="510" y="315">ModulesRegistry</text></g>
+				<!-- modules: colored by the client that computes them -->
+				<g font-weight="700">
+					<g><rect x="135" y="95" width="130" height="32" fill="#e7f5ea" stroke="#2f9e44"/><text x="200" y="116" fill="#2f9e44">Stream</text></g>
+					<g><rect x="135" y="140" width="130" height="32" fill="#fdeaea" stroke="#e03131"/><text x="200" y="161" fill="#e03131">Skeleton</text></g>
+					<g><rect x="135" y="185" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="200" y="206" fill="#2a78d6">Primitives</text></g>
+					<g><rect x="445" y="95" width="130" height="32" fill="#e7f5ea" stroke="#2f9e44"/><text x="510" y="116" fill="#2f9e44">Stream</text></g>
+					<g><rect x="445" y="140" width="130" height="32" fill="#fdeaea" stroke="#e03131"/><text x="510" y="161" fill="#e03131">Skeleton</text></g>
+					<g><rect x="445" y="185" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="510" y="206" fill="#2a78d6">Primitives</text></g>
+					<g><rect x="445" y="330" width="130" height="32" fill="#e7f5ea" stroke="#2f9e44"/><text x="510" y="351" fill="#2f9e44">Stream</text></g>
+					<g><rect x="445" y="375" width="130" height="32" fill="#fdeaea" stroke="#e03131"/><text x="510" y="396" fill="#e03131">Skeleton</text></g>
+					<g><rect x="445" y="420" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="510" y="441" fill="#2a78d6">Primitives</text></g>
+				</g>
+				<!-- logic of the specialized clients -->
+				<circle cx="665" cy="135" r="50" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
+				<text x="665" y="125" font-weight="600">ml5</text><text x="665" y="142" font-size="11">computer vision</text><text x="665" y="156" font-size="11">image → skeleton</text>
+				<circle cx="665" cy="400" r="50" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
+				<text x="665" y="392" font-weight="600">Ammo</text><text x="665" y="409" font-size="11">physics</text><text x="665" y="423" font-size="11">simulation</text>
+				<text x="40" y="100" font-weight="600" font-size="12">webcam</text>
+				<!-- flows -->
+				<g fill="none" stroke="#1f1f1e" stroke-width="1.3" marker-end="url(#arr-dc)">
+					<path id="dc1" d="M20,108 C40,108 90,111 133,111"/>
+					<path id="dc2" d="M265,111 L443,111"/>
+					<path id="dc3" d="M575,111 C595,108 605,112 616,120"/>
+					<path id="dc4" d="M640,178 C625,170 600,158 577,156"/>
+					<path id="dc5" d="M445,156 L267,156"/>
+					<path id="dc6" d="M445,162 C395,200 400,370 443,388"/>
+					<path id="dc7" d="M575,388 C595,385 605,388 616,392"/>
+					<path id="dc8" d="M640,443 C625,440 600,436 577,436"/>
+					<path id="dc9" d="M445,436 C345,436 330,215 267,203"/>
+				</g>
+				<!-- one frame going round: webcam → stream → skeleton → physics → primitives -->
+				<g>
+					<circle r="6" fill="#2f9e44"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.01;0.11;1" calcMode="linear"><mpath href="#dc1"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.01;0.11" calcMode="discrete"/></circle>
+					<circle r="6" fill="#2f9e44"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.12;0.24;1" calcMode="linear"><mpath href="#dc2"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.12;0.24" calcMode="discrete"/></circle>
+					<circle r="6" fill="#2f9e44"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.25;0.31;1" calcMode="linear"><mpath href="#dc3"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.25;0.31" calcMode="discrete"/></circle>
+					<circle r="6" fill="#e03131"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.36;0.42;1" calcMode="linear"><mpath href="#dc4"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.36;0.42" calcMode="discrete"/></circle>
+					<circle r="6" fill="#e03131"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.43;0.55;1" calcMode="linear"><mpath href="#dc5"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.43;0.55" calcMode="discrete"/></circle>
+					<circle r="6" fill="#e03131"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.43;0.55;1" calcMode="linear"><mpath href="#dc6"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.43;0.55" calcMode="discrete"/></circle>
+					<circle r="6" fill="#e03131"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.56;0.62;1" calcMode="linear"><mpath href="#dc7"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.56;0.62" calcMode="discrete"/></circle>
+					<circle r="6" fill="#2a78d6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.67;0.73;1" calcMode="linear"><mpath href="#dc8"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.67;0.73" calcMode="discrete"/></circle>
+					<circle r="6" fill="#2a78d6"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.74;0.88;1" calcMode="linear"><mpath href="#dc9"/></animateMotion><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.74;0.88" calcMode="discrete"/></circle>
+				</g>
+			</g>
+		</svg>
+	</div>
+	<aside class="notes">Module colors: the client that computes it. Each client holds the same three modules; the user client only streams and displays, ml5 writes the skeleton, Ammo writes the primitives. The sync is drawn direct for readability: in practice it goes through the server like any payload.</aside>
+</section>
+
+<!-- ============================================================ 14c. Master client -->
+<section>
+	<div class="kicker">Uses</div>
+	<h2>Master client: data and logic <span class="badge">in progress</span></h2>
+	<div class="cols" style="grid-template-columns:1fr 1.45fr;gap:24px;align-items:center">
+		<div>
+			<div class="card net" style="margin-bottom:12px">
+				<h3>Master client</h3>
+				<ul>
+					<li><b>Initializes</b> the instance: creates the modules of the application</li>
+					<li>Holds the <b>logic</b>: listens to the actuators, writes the results</li>
+					<li>Provides the <b>files</b>: glb, images</li>
+				</ul>
+			</div>
+			<div class="card view">
+				<h3>User clients</h3>
+				<ul>
+					<li>A <b>generic interface</b>: no code specific to the application</li>
+					<li>The <b>modules</b>, with their views and GUIs</li>
+					<li>The <b>actuators</b>: buttons, sliders, XR controllers</li>
+				</ul>
+			</div>
+			<p class="note" style="margin-top:0.7em">The server stays a relay and the protocol does not change: the master is a client with a role. Building a collaborative application = writing its master client.</p>
+		</div>
+		<div>
+		<svg class="diagram" viewBox="0 0 720 480" aria-label="Two user clients with actuators; a master client whose logic reacts to the actuators and updates the other modules">
+			<defs><marker id="arr-mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1e"/></marker></defs>
+			<g font-size="13" text-anchor="middle">
+				<!-- clients -->
+				<g font-weight="700" font-size="17">
+					<text x="110" y="28" fill="#2a78d6">USER CLIENT 1</text>
+					<text x="110" y="263" fill="#2a78d6">USER CLIENT 2</text>
+					<text x="490" y="128" fill="#eb6834">MASTER CLIENT</text>
+				</g>
+				<rect x="20" y="40" width="180" height="200" rx="8" fill="#fff" stroke="#2a78d6" stroke-width="2"/>
+				<rect x="20" y="275" width="180" height="200" rx="8" fill="#fff" stroke="#2a78d6" stroke-width="2"/>
+				<rect x="400" y="140" width="180" height="200" rx="8" fill="#fff" stroke="#eb6834" stroke-width="2"/>
+				<g fill="none" stroke="#1f1f1e" stroke-dasharray="3 3">
+					<rect x="32" y="62" width="156" height="168" rx="8"/><rect x="32" y="297" width="156" height="168" rx="8"/><rect x="412" y="162" width="156" height="168" rx="8"/>
+				</g>
+				<g font-size="12" font-weight="600"><text x="110" y="80">ModulesRegistry</text><text x="110" y="315">ModulesRegistry</text><text x="490" y="180">ModulesRegistry</text></g>
+				<!-- modules: blue = actuators ( written by the users ), orange = written by the master's logic -->
+				<g font-weight="700">
+					<g><rect x="45" y="95" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="110" y="116" fill="#2a78d6">Button</text></g>
+					<g><rect x="45" y="140" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="110" y="161" fill="#2a78d6">Slider</text></g>
+					<g><rect x="45" y="185" width="130" height="32" fill="#fdeee6" stroke="#eb6834"/><text x="110" y="206" fill="#eb6834">Object</text></g>
+					<g><rect x="45" y="330" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="110" y="351" fill="#2a78d6">Button</text></g>
+					<g><rect x="45" y="375" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="110" y="396" fill="#2a78d6">Slider</text></g>
+					<g><rect x="45" y="420" width="130" height="32" fill="#fdeee6" stroke="#eb6834"/><text x="110" y="441" fill="#eb6834">Object</text></g>
+					<g><rect x="425" y="195" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="490" y="216" fill="#2a78d6">Button</text></g>
+					<g><rect x="425" y="240" width="130" height="32" fill="#e8f1fc" stroke="#2a78d6"/><text x="490" y="261" fill="#2a78d6">Slider</text></g>
+					<g><rect x="425" y="285" width="130" height="32" fill="#fdeee6" stroke="#eb6834"/><text x="490" y="306" fill="#eb6834">Object</text></g>
+				</g>
+				<!-- logic of the master -->
+				<circle cx="655" cy="256" r="54" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
+				<text x="655" y="244" font-weight="600">logic</text><text x="655" y="262" font-size="11">button → color</text><text x="655" y="277" font-size="11">slider → rotation</text>
+				<!-- flows -->
+				<g fill="none" stroke="#1f1f1e" stroke-width="1.3" marker-end="url(#arr-mc)">
+					<path id="mf1" d="M175,111 C300,111 320,211 423,211"/>
+					<path id="mf2" d="M175,391 C300,391 320,256 423,256"/>
+					<path id="mf3" d="M555,211 C578,211 592,220 605,232"/>
+					<path id="mf4" d="M555,256 L599,256"/>
+					<path id="mf5" d="M607,282 C592,295 575,301 557,301"/>
+					<path id="mf6" d="M425,301 C320,301 290,201 177,201"/>
+					<path id="mf7" d="M425,306 C320,306 290,436 177,436"/>
+				</g>
+				<!-- user 1 presses the button, then user 2 moves the slider: the master's result goes back to both -->
+				<g>
+					<circle r="6" fill="#2a78d6"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.01;0.12;1" calcMode="linear"><mpath href="#mf1"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.01;0.12" calcMode="discrete"/></circle>
+					<circle r="6" fill="#2a78d6"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.13;0.18;1" calcMode="linear"><mpath href="#mf3"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.13;0.18" calcMode="discrete"/></circle>
+					<circle r="6" fill="#eb6834"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.22;0.27;1" calcMode="linear"><mpath href="#mf5"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.22;0.27" calcMode="discrete"/></circle>
+					<circle r="6" fill="#eb6834"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.28;0.40;1" calcMode="linear"><mpath href="#mf6"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.28;0.40" calcMode="discrete"/></circle>
+					<circle r="6" fill="#eb6834"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.28;0.40;1" calcMode="linear"><mpath href="#mf7"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.28;0.40" calcMode="discrete"/></circle>
+					<circle r="6" fill="#2a78d6"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.51;0.62;1" calcMode="linear"><mpath href="#mf2"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.51;0.62" calcMode="discrete"/></circle>
+					<circle r="6" fill="#2a78d6"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.63;0.68;1" calcMode="linear"><mpath href="#mf4"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.63;0.68" calcMode="discrete"/></circle>
+					<circle r="6" fill="#eb6834"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.72;0.77;1" calcMode="linear"><mpath href="#mf5"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.72;0.77" calcMode="discrete"/></circle>
+					<circle r="6" fill="#eb6834"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.78;0.90;1" calcMode="linear"><mpath href="#mf6"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.78;0.90" calcMode="discrete"/></circle>
+					<circle r="6" fill="#eb6834"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.78;0.90;1" calcMode="linear"><mpath href="#mf7"/></animateMotion><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;0" keyTimes="0;0.78;0.90" calcMode="discrete"/></circle>
+				</g>
+			</g>
+		</svg>
+		<p class="caption center"><span class="view">blue</span>: actuators, used by the users · <span class="net">orange</span>: written by the master's logic</p>
+		</div>
+	</div>
+	<aside class="notes">Work in progress. User 1 presses the button, the master's logic changes the object and the change goes back to every user; then user 2 moves the slider. Drawn direct for readability: in practice every payload goes through the server, which also forwards the actuator change to the other users.</aside>
+</section>
+
+<!-- ============================================================ 15. New module: code -->
+<section>
+	<div class="kicker">Creating a module</div>
+	<h2>A new module: <code style="font-size:0.9em">ColorModule</code></h2>
+	<div class="cols-narrow" style="grid-template-columns:1.45fr 1fr;gap:22px">
+<pre style="font-size:0.42em"><code><span class="k">import</span> ModuleTypes <span class="k">from</span> <span class="s">"./Core/ModuleTypes.js"</span>;
+<span class="k">import</span> ModuleCore <span class="k">from</span> <span class="s">"./Core/ModuleCore.js"</span>;
+
+<span class="k">export default class</span> ColorModule <span class="k">extends</span> ModuleCore {
+	<span class="k">static</span> type = <span class="s">"ColorModule"</span>;           <span class="c">/// unique, sent in ADD_MODULE</span>
+	<span class="k">static</span> commands = {
+		...<span class="k">super</span>.commands,
+		setColor: <span class="s">"SET_COLOR"</span>,             <span class="c">/// wire format: never rename</span>
+	};
+
+	#color = [ 1, 1, 1 ];
+	constructor ( UUID, label ) {
+		<span class="k">super</span>( UUID, label );
+		<span class="k">this</span>.setOnCommand( <span class="k">this</span>.commands.setColor,
+			( { color } ) => <span class="k">this</span>.setColor( color ) );
+	}
+
+	<span class="k">get</span> color ( ) { <span class="k">return</span> [ ...<span class="k">this</span>.#color ]; }
+
+	setColor ( color, sync = <span class="k">false</span> ) {
+		<span class="k">this</span>.#color = [ ...color ];
+		<span class="k">this</span>.onChange( <span class="k">this</span>.commands.setColor, { color: <span class="k">this</span>.color } );
+		<span class="k">if</span> ( sync )
+			<span class="k">this</span>.output( <span class="k">this</span>.commands.setColor, { color: <span class="k">this</span>.color } );
+	}
+
+	getState ( ) { <span class="k">return</span> { ...<span class="k">super</span>.getState( ), color: <span class="k">this</span>.color }; }
+
+	setState ( state ) {
+		<span class="k">super</span>.setState( state );
+		<span class="k">if</span> ( state.color !== <span class="k">undefined</span> ) <span class="k">this</span>.setColor( state.color );
+	}
+}
+
+ModuleTypes.register( ColorModule );</code></pre>
+		<ol class="steps">
+			<li>Extend <code>ModuleCore</code>, or a module with the behavior you need (<code>ObjectModule</code> for the scene graph)</li>
+			<li>Unique <code>static type</code>; extend <code>static commands</code> with <code>...super.commands</code></li>
+			<li>One <b>command handler</b> per command, calling the method <b>without sync</b></li>
+			<li>One method <code>setX( value, sync = false )</code> per property; change and command with the <b>same data</b></li>
+			<li><code>getState</code> / <code>setState</code> with <code>super</code>; guard each field with <code>!== undefined</code></li>
+			<li><code>ModuleTypes.register</code>, and add the file to <code>index.js</code></li>
+		</ol>
+	</div>
+	<aside class="notes">Start by copying Core/TemplateModule.js: it holds the same checklist as comments.</aside>
+</section>
+
+<!-- ============================================================ 16. New module: checklist -->
+<section>
+	<div class="kicker">Creating a module</div>
+	<h2>…and around it</h2>
+	<div class="cols">
+		<div class="card module">
+			<h3>In SyncModules</h3>
+			<ul>
+				<li>Extend <code>delete( sync )</code> if the module holds references, <code>super.delete( sync )</code> last</li>
+				<li>Return copies from getters: a caller must not change the state behind the module's back</li>
+				<li>Local-only notifications go in <code>static changes</code> (<code>ObjectModule.changes.setParent</code>): notified, never sent</li>
+			</ul>
+		</div>
+		<div class="card view">
+			<h3>Optional: view and GUI</h3>
+			<ul>
+				<li>A view in SyncModulesViews (<code>ViewTypes.register</code>), a GUI in SyncModulesTUI (<code>GUITypes.register</code>)</li>
+				<li>Without them, the closest parent's view and GUI are used</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h3>Tests</h3>
+			<ul>
+				<li><code>SyncModules_TestClient</code>, <code>tests/Modules.test.js</code></li>
+				<li>Every type is already checked for label round trip, partial state and logs</li>
+			</ul>
+		</div>
+		<div class="card net">
+			<h3>Deploy</h3>
+			<ul>
+				<li>Bump the <code>SyncModules</code> submodule in the server and the clients</li>
+				<li>A peer that does not know the type ignores it; the server only keeps types it knows for late joiners</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 17. ObjectModule hierarchy -->
+<section>
+	<div class="kicker">ObjectModule and descendants</div>
+	<h2>The module family</h2>
+	<div class="cols" style="grid-template-columns:1.35fr 1fr">
+		<div class="tree">
+			<ul>
+				<li><span class="t">ModuleCore</span><span class="d">UUID, label, lock, state</span>
+					<ul>
+						<li><span class="t">ScalarModule</span> <span class="t">Vector3Module</span> <span class="t">TextModule</span> <span class="t">SwitchModule</span> <span class="t">TriggerModule</span></li>
+						<li><span class="t">TextLogModule</span> <span class="t">PingModule</span> <span class="t">LineModule</span></li>
+						<li><span class="t">TransformModule</span><span class="d">translation, rotation, scale</span>
+							<ul>
+								<li><span class="t">CameraModule</span> <span class="t">DisplaysModule</span></li>
+								<li><span class="t hl">ObjectModule</span><span class="d">parent, children</span>
+									<ul>
+										<li><span class="t">OPrimitiveModule</span><span class="d">primitive, color</span></li>
+										<li><span class="t">MeshModule</span><span class="d">glb data</span></li>
+										<li><span class="t">ImageModule</span> → <span class="t">Image360Module</span></li>
+										<li><span class="t">LightModule</span><span class="d">color, intensity · abstract</span>
+											<ul>
+												<li><span class="t">AmbientLightModule</span> <span class="t">DirectionalLightModule</span></li>
+												<li><span class="t">PointLightModule</span> → <span class="t">SpotLightModule</span></li>
+											</ul>
+										</li>
+									</ul>
+								</li>
+							</ul>
+						</li>
+						<li><span class="t legacy">GLTFModule, PointsModule, PrimitiveModule…</span><span class="d">legacy, kept for compatibility</span></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+		<div>
+			<ul style="font-size:0.66em">
+				<li>Each level <b>adds</b> commands and state: <code>{ ...super.commands, … }</code>, <code>{ ...super.getState( ), … }</code></li>
+				<li>An <code>OPrimitiveModule</code> accepts <code>SET_LABEL</code>, <code>UPDATE_TRANSFORM</code>, <code>ADD_CHILDREN</code>, <code>SET_COLOR</code>…</li>
+				<li>Views and GUIs follow the same tree: <code>PointLightGUI</code> = light GUI + decay, distance</li>
+				<li>Anything placed in the scene graph extends <code>ObjectModule</code></li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 18. ObjectModule scene graph -->
+<section>
+	<div class="kicker">ObjectModule and descendants</div>
+	<h2>ObjectModule: a synchronized scene graph</h2>
+	<div class="cols-wide">
+		<div>
+			<ol class="steps">
+				<li>A <code>TransformModule</code> with a <b>parent</b> and <b>children</b>, other <code>ObjectModule</code>s of the same registry, by UUID. No parent: the registry UUID (root)</li>
+				<li class="fragment">Only the parent's children are synced: <code>ADD_CHILDREN</code> / <code>REMOVE_CHILDREN { children }</code>. The child's parent follows locally (<code>changes.setParent</code>, never sent)</li>
+				<li class="fragment"><code>addChildren</code> <b>moves</b> a child that already has a parent; it ignores itself, unknown UUIDs, non-objects and <b>ancestors</b> (no cycles)</li>
+				<li class="fragment"><code>delete</code> detaches from the parent and sends the children back to the root</li>
+				<li class="fragment"><code>ObjectView</code> places the views of the children under its own: the three.js transforms compose like the module graph</li>
+			</ol>
+		</div>
+		<svg class="diagram" viewBox="0 0 420 380" aria-label="Scene graph of ObjectModules">
+			<g font-size="15" text-anchor="middle" font-family="Consolas, monospace">
+				<g stroke="#5f5e5a" stroke-width="2">
+					<line x1="210" y1="58" x2="100" y2="150"/><line x1="210" y1="58" x2="320" y2="150"/>
+					<line x1="100" y1="180" x2="50" y2="270"/><line x1="100" y1="180" x2="160" y2="270"/>
+					<line x1="320" y1="180" x2="320" y2="270"/>
+				</g>
+				<rect x="130" y="24" width="160" height="36" rx="8" fill="#fdeee6" stroke="#eb6834"/><text x="210" y="47" fill="#eb6834">root (registry)</text>
+				<rect x="30" y="146" width="140" height="36" rx="8" fill="#efeeea" stroke="#5f5e5a" stroke-width="2"/><text x="100" y="169">ObjectModule</text>
+				<rect x="250" y="146" width="140" height="36" rx="8" fill="#efeeea" stroke="#5f5e5a"/><text x="320" y="169">MeshModule</text>
+				<rect x="0" y="266" width="100" height="36" rx="8" fill="#efeeea" stroke="#5f5e5a"/><text x="50" y="289">PointLight</text>
+				<rect x="110" y="266" width="110" height="36" rx="8" fill="#efeeea" stroke="#5f5e5a"/><text x="165" y="289">OPrimitive</text>
+				<rect x="260" y="266" width="120" height="36" rx="8" fill="#efeeea" stroke="#5f5e5a"/><text x="320" y="289">Image</text>
+				<text x="210" y="350" fill="#8a8984" font-family="Inter, sans-serif" font-size="14">a split glb import builds such a tree</text>
+			</g>
+		</svg>
+	</div>
+	<aside class="notes">GLBImportController.importSplit: groups become ObjectModules, meshes MeshModules, KHR_lights_punctual lights become light modules.</aside>
+</section>
+
+<!-- ============================================================ 19. Others -->
+<section>
+	<div class="kicker">More features</div>
+	<h2>What every module gets, and a few special ones</h2>
+	<div class="cols">
+		<div class="card">
+			<h3>Label and lock</h3>
+			<p>Every module has a synced <b>label</b> and <b>lock</b>. The lock is advisory: the module still accepts changes, views, GUIs and controllers decide what locked means (not pickable, read only).</p>
+		</div>
+		<div class="card">
+			<h3>Listeners</h3>
+			<p><code>setOnChange</code> / <code>setOnCommand</code> return an unsubscribe function; <code>commands.any</code> receives every change. A failing handler is reported, never thrown: one bad message cannot take a client or the server down.</p>
+		</div>
+		<div class="card">
+			<h3>PingModule</h3>
+			<p>Module with its own logic: a received <code>PING</code> is answered with a synced <code>PONG</code>. The pinger gets one round trip per peer, the server included.</p>
+		</div>
+		<div class="card">
+			<h3>Owned modules (clients)</h3>
+			<p>A client owns what it created, like its <code>CameraModule</code>: sent when joining an instance, removed when leaving, sent again if another peer removes it.</p>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 20. Compatibility and tests -->
+<section>
+	<div class="kicker">More features</div>
+	<h2>Compatibility and tests</h2>
+	<div class="cols">
+		<div>
+			<ul style="font-size:0.68em">
+				<li><b>Older peers</b> ignore unknown types, commands and state fields</li>
+				<li><b>Newer peers</b> apply only the state fields present</li>
+				<li>So the server stays compatible with deployed clients until they are updated</li>
+				<li>Push order: SyncModules → Views → TUI → Server → clients</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h3>SyncModules_TestClient</h3>
+			<p><b>memory</b>: peers in the page, linked by an in-memory copy of the server; every message goes through JSON.</p>
+			<p><b>live</b>: the same tests against a running server.</p>
+			<p><b>wire.json</b>: payloads of the deployed version for every module; the tests fail if an existing command changes, in output or input.</p>
+		</div>
+	</div>
+</section>
+
+<!-- ============================================================ 21. Clients -->
+<section>
+	<div class="kicker">Clients</div>
+	<h2>Three clients, the same modules</h2>
+	<div class="cols-3">
+		<div class="card view">
+			<h3>SyncModules_TUI</h3>
+			<p>three.js scene + lil-gui sidebar: create, edit, import glb and images, scene graph.</p>
+			<p class="muted">Modules · Views · GUIs</p>
+		</div>
+		<div class="card" style="background:#f0ebfd">
+			<h3 style="color:#7048e8">SyncModules_XRClient</h3>
+			<p>WebXR: the same scene in a headset; controllers pick and move primitives and glTF.</p>
+			<p class="muted">Modules · Views</p>
+		</div>
+		<div class="card gui">
+			<h3>SyncModules_Monitor</h3>
+			<p>Watch what users see: overview, follow one <code>CameraModule</code>, or a grid of every camera. Sends no camera of its own.</p>
+			<p class="muted">Modules · Views · GUIs</p>
+		</div>
+	</div>
+	<p style="font-size:0.62em;margin-top:1em">Each client picks the views and GUIs it needs; the modules and the payloads are the same everywhere.</p>
+</section>
+
+<!-- ============================================================ 22. Wrap-up -->
+<section>
+	<div class="kicker">Wrap-up</div>
+	<h2>Summary and next steps</h2>
+	<div class="cols">
+		<div class="card">
+			<h3>Summary</h3>
+			<ul>
+				<li>Small modules, one method per property, one payload per change</li>
+				<li>Views and GUIs listen and call: never synchronized</li>
+				<li>Transport-agnostic: a server today, peer to peer with the same code</li>
+				<li>Distributed: each client computes what it is good at</li>
+				<li>New feature = new module, with views and GUIs inherited</li>
+			</ul>
+		</div>
+		<div class="card">
+			<h3>Next</h3>
+			<ul>
+				<li>Master client: data and logic (in progress)</li>
+				<li>Peer-to-peer transport (WebRTC)</li>
+				<li>Base types from the TODO list: arrays, matrices, colors, quaternions</li>
+				<li>Actuators: buttons, sliders, joysticks, pointers</li>
+				<li>Binary encoding of payloads (<code>encode</code> / <code>decode</code> are placeholders)</li>
+			</ul>
+		</div>
+	</div>
+	<p class="note" style="margin-top:1em">[Contact] · [Repositories]</p>
+</section>
+
+</div></div>
+
+<script type="module">
+	import Reveal from "https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.esm.js";
+	import Notes from "https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.esm.js";
+	import { initSyncDemos } from "./scenes/sync-demo.js";
+	import { initModuleDemos } from "./scenes/module-demo.js";
+	import { initSequences } from "./scenes/sequence.js";
+
+	const deck = new Reveal( {
+		hash: true,
+		width: 1280,
+		height: 720,
+		margin: 0.04,
+		transition: "fade",
+		transitionSpeed: "fast",
+		center: false,
+		touch: false,
+		plugins: [ Notes ],
+	} );
+	await deck.initialize( );
+	window.deck = deck;
+
+	initSyncDemos( );
+	initModuleDemos( );
+	initSequences( deck );
+
+	/// going back to an earlier slide starts it from the top ( no fragments shown )
+	let lastH = deck.getIndices( ).h;
+	deck.on( "slidechanged", ( { indexh } ) => {
+		if ( indexh < lastH && deck.availableFragments( ).prev ) deck.navigateFragment( -1 );
+		lastH = indexh;
+	} );
+</script>
+</body>
+</html>

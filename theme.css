@@ -1,0 +1,158 @@
+/* SyncModules deck: light theme on top of reveal's "white", same base as the Holocube deck.
+   Layers: module = grey, view = blue, GUI = green, network = orange. */
+:root {
+	--r-background-color: #fcfcfb;
+	--r-main-color: #1f1f1e;
+	--r-heading-color: #1f1f1e;
+	--r-main-font: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+	--r-heading-font: var(--r-main-font);
+	--r-code-font: "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+	--r-main-font-size: 30px;
+	--r-heading-font-weight: 650;
+	--r-heading-text-transform: none;
+	--r-heading-letter-spacing: -0.01em;
+	--r-heading1-size: 2.1em;
+	--r-heading2-size: 1.45em;
+	--r-heading3-size: 1.05em;
+	--r-link-color: #2a78d6;
+	--r-link-color-hover: #1c5cab;
+	--r-selection-background-color: #cde2fb;
+
+	--module: #5f5e5a;
+	--view: #2a78d6;
+	--gui: #2f9e44;
+	--net: #eb6834;
+	--ctrl: #e03131;
+	--module-bg: #efeeea;
+	--view-bg: #e8f1fc;
+	--gui-bg: #e7f5ea;
+	--net-bg: #fdeee6;
+	--ctrl-bg: #fdeaea;
+	--ink-2: #5f5e5a;
+	--muted: #8a8984;
+	--panel: #f3f2ef;
+	--line: #e3e1dc;
+}
+
+.reveal { color: var(--r-main-color); }
+.reveal .slides section { text-align: left; }
+.reveal h1, .reveal h2, .reveal h3 { margin-bottom: 0.45em; }
+.reveal h2 { border-bottom: 2px solid var(--line); padding-bottom: 0.2em; }
+.reveal p, .reveal li { line-height: 1.35; }
+.reveal ul { margin-left: 1em; }
+.reveal li { margin: 0.25em 0; }
+.reveal small, .reveal .note { color: var(--ink-2); font-size: 0.62em; }
+.reveal .muted { color: var(--muted); }
+.reveal .module { color: var(--module); font-weight: 600; }
+.reveal .view { color: var(--view); font-weight: 600; }
+.reveal .gui { color: var(--gui); font-weight: 600; }
+.reveal .net { color: var(--net); font-weight: 600; }
+.reveal .ctrl { color: var(--ctrl); font-weight: 600; }
+.reveal .badge { display: inline-block; font-size: 0.45em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--net); background: var(--net-bg); border: 1px solid var(--net); border-radius: 999px; padding: 2px 12px; vertical-align: middle; }
+.reveal .kicker { color: var(--ink-2); font-size: 0.55em; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 0.4em; }
+
+/* Layout helpers */
+.reveal .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.reveal .cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; align-items: start; }
+.reveal .cols-wide { display: grid; grid-template-columns: 1.55fr 1fr; gap: 30px; align-items: start; }
+.reveal .cols-narrow { display: grid; grid-template-columns: 1fr 1.4fr; gap: 30px; align-items: start; }
+.reveal .center { text-align: center; }
+.reveal .full { width: 100%; }
+.reveal .caption { font-size: 0.55em; color: var(--ink-2); margin-top: 0.35em; }
+.reveal .caption b { color: var(--r-main-color); }
+
+/* Controls */
+.reveal .controls-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 0.5em; color: var(--ink-2); margin-top: 0.6em; }
+.reveal .controls-row label { display: flex; align-items: center; gap: 8px; }
+.reveal .controls-row select, .reveal .controls-row button, .reveal .peer button {
+	font: inherit; font-size: 1em; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--r-main-color); cursor: pointer;
+}
+.reveal .controls-row button:hover, .reveal .peer button:hover { border-color: var(--view); }
+.reveal .controls-row button.on { background: var(--r-main-color); color: #fff; border-color: var(--r-main-color); }
+.reveal .readout { font-variant-numeric: tabular-nums; color: var(--r-main-color); }
+
+/* Boxes */
+.reveal .card { background: var(--panel); border-radius: 12px; padding: 16px 20px; }
+.reveal .card h3 { margin: 0 0 0.3em; font-size: 0.8em; }
+.reveal .card p, .reveal .card li { font-size: 0.66em; }
+.reveal .card.module { background: var(--module-bg); color: inherit; font-weight: 400; }
+.reveal .card.view { background: var(--view-bg); color: inherit; font-weight: 400; }
+.reveal .card.gui { background: var(--gui-bg); color: inherit; font-weight: 400; }
+.reveal .card.net { background: var(--net-bg); color: inherit; font-weight: 400; }
+.reveal .card.module h3 { color: var(--module); }
+.reveal .card.view h3 { color: var(--view); }
+.reveal .card.gui h3 { color: var(--gui); }
+.reveal .card.net h3 { color: var(--net); }
+
+.reveal .chain { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.6em; }
+.reveal .chain .step { background: var(--panel); border-radius: 10px; padding: 12px 14px; text-align: center; min-width: 120px; }
+.reveal .chain .step b { display: block; font-size: 1.05em; margin-bottom: 0.2em; }
+.reveal .chain .step.view { background: var(--view-bg); color: inherit; font-weight: 400; }
+.reveal .chain .step.gui { background: var(--gui-bg); color: inherit; font-weight: 400; }
+.reveal .chain .step.net { background: var(--net-bg); color: inherit; font-weight: 400; }
+.reveal .chain .step.module { background: var(--module-bg); color: inherit; font-weight: 400; }
+.reveal .chain .arrow { color: var(--muted); font-size: 1.4em; }
+
+.reveal .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.reveal .stat { background: var(--panel); border-radius: 12px; padding: 16px 18px; }
+.reveal .stat .value { font-size: 1.1em; font-weight: 650; }
+.reveal .stat .label { font-size: 0.5em; color: var(--ink-2); }
+
+.reveal svg.diagram { display: block; width: 100%; height: auto; font-family: var(--r-main-font); }
+
+/* Code */
+.reveal pre { width: 100%; margin: 0; box-shadow: none; font-size: 0.48em; }
+.reveal pre code { background: var(--panel); border-radius: 10px; padding: 14px 18px; max-height: none; line-height: 1.4; color: var(--r-main-color); tab-size: 4; }
+.reveal code { font-family: var(--r-code-font); font-variant-ligatures: none; }
+.reveal :not(pre) > code { background: var(--panel); border-radius: 5px; padding: 1px 6px; font-size: 0.85em; }
+.reveal pre .c { color: var(--muted); }
+.reveal pre .k { color: #7048e8; }
+.reveal pre .s { color: var(--net); }
+.reveal pre .hl { background: #fff3bf; border-radius: 3px; }
+
+/* Tables */
+.reveal table { font-size: 0.52em; border-collapse: collapse; width: 100%; }
+.reveal table th, .reveal table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.reveal table th { color: var(--ink-2); font-weight: 600; }
+
+/* Class tree */
+.reveal .tree { font-size: 0.56em; line-height: 1.6; }
+.reveal .tree ul { list-style: none; margin: 0 0 0 1.4em; padding: 0; border-left: 1px solid var(--line); }
+.reveal .tree > ul { margin-left: 0; border-left: none; }
+.reveal .tree li { margin: 0; padding-left: 0.8em; position: relative; }
+.reveal .tree li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 0.55em; border-top: 1px solid var(--line); }
+.reveal .tree > ul > li::before { display: none; }
+.reveal .tree .t { display: inline-block; background: var(--panel); border-radius: 6px; padding: 0 8px; font-family: var(--r-code-font); }
+.reveal .tree .t.hl { background: var(--module-bg); box-shadow: 0 0 0 2px var(--module); }
+.reveal .tree .t.legacy { color: var(--muted); }
+.reveal .tree .d { color: var(--ink-2); margin-left: 0.5em; }
+
+/* Step lists driven by fragments */
+.reveal ol.steps { counter-reset: s; list-style: none; margin-left: 0; }
+.reveal ol.steps li { counter-increment: s; padding-left: 1.6em; position: relative; font-size: 0.68em; }
+.reveal ol.steps li::before { content: counter(s); position: absolute; left: 0; width: 1.2em; height: 1.2em; border-radius: 50%; background: var(--panel); text-align: center; font-size: 0.8em; line-height: 1.2em; top: 0.15em; }
+.reveal ol.steps li.current-fragment::before { background: var(--view); color: #fff; }
+
+/* Live sync demo */
+.reveal .demo-topology { background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); }
+.reveal .demo-log { font-family: var(--r-code-font); font-size: 0.4em; background: var(--panel); border-radius: 10px; padding: 10px 14px; height: 196px; overflow: hidden; margin-top: 10px; line-height: 1.5; }
+.reveal .demo-log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reveal .demo-log .from { font-weight: 600; }
+.reveal .peers { display: flex; flex-direction: column; gap: 10px; }
+.reveal .peer { background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); padding: 10px 14px; font-size: 0.48em; }
+.reveal .peer h4 { margin: 0 0 6px; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center; text-transform: none; }
+.reveal .peer .row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.reveal .peer .row .name { width: 92px; color: var(--ink-2); }
+.reveal .peer .row input[type="range"] { flex: 1; accent-color: var(--gui); }
+.reveal .peer .row input[type="checkbox"] { accent-color: var(--gui); width: 18px; height: 18px; }
+.reveal .peer .swatch { width: 26px; height: 26px; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+.reveal .peer .empty { color: var(--muted); }
+.reveal .peer.flash { box-shadow: 0 0 0 2px var(--net); }
+
+/* Module diagram demo */
+.reveal .module-log { white-space: normal; }
+.reveal .module-log div { white-space: normal; }
+.reveal .controls-row input[type="range"] { accent-color: var(--ctrl); width: 180px; }
+
+/* Animated sequence: message items start hidden while a phase plays */
+.reveal svg [data-step] { transition: opacity 0.25s; }
