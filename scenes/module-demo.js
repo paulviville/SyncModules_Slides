@@ -1,4 +1,4 @@
-import { ScalarModule } from "../../SyncModules/index.js";
+import { ScalarModule } from "../SyncModules/index.js";
 
 /**
  * Interactive "synchronizable module" diagram: one real ScalarModule, a GUI that listens to its

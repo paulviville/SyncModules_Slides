@@ -4,13 +4,21 @@ reveal.js deck explaining SyncModules ( modules, views, GUIs ), the server and p
 
 ## Launch
 
-Serve the **workspace root** ( the live demo imports `../SyncModules/index.js` ):
+Clone with the `SyncModules` submodule ( the live demos import `SyncModules/index.js` ):
+
+```
+git clone --recurse-submodules git@github.com:paulviville/SyncModules_Slides.git
+```
+
+( or `git submodule update --init` in an existing clone ), then serve this folder:
 
 ```
 npx serve .
 ```
 
-then open `http://localhost:3000/slides/`. Opening `index.html` from the file system does not work ( ES modules need http ). reveal.js is loaded from jsDelivr ( pinned 5.1.0 ).
+and open `http://localhost:3000/`. Opening `index.html` from the file system does not work ( ES modules need http ). reveal.js is loaded from jsDelivr ( pinned 5.1.0 ).
+
+To update the submodule: cd into `SyncModules`, `git fetch ../../SyncModules refactor`, `git checkout FETCH_HEAD`, then `git add SyncModules`.
 
 Keys: arrows / space, **S** speaker notes, **O** overview, **F** fullscreen.
 

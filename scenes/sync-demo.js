@@ -1,4 +1,4 @@
-import ModulesRegistry, { ScalarModule, SwitchModule } from "../../SyncModules/index.js";
+import ModulesRegistry, { ScalarModule, SwitchModule } from "../SyncModules/index.js";
 
 /**
  * Live demo of the deck: peers holding real SyncModules registries, connected either through a
