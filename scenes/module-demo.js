@@ -1,8 +1,9 @@
 import { ScalarModule } from "../SyncModules/index.js";
 
 /**
- * Interactive "synchronizable module" diagram: one real ScalarModule, a GUI that listens to its
- * changes, controls that call its method with sync = true, and commands coming in and going out.
+ * Interactive "synchronizable module" diagram: one real ScalarModule. Received commands go through
+ * onCommand to the data; controls write the data with sync = true; onChange notifies the GUI and,
+ * when synced, emits the command.
  * Every call is drawn as a dot travelling along the matching arrow of the diagram.
  */
 
@@ -39,12 +40,12 @@ class ModuleDemo {
 		/// view / GUI side: listens to every change, local or received
 		this.#module.setOnChange( this.#module.commands.updateValue, ( { value } ) => {
 			this.#showState( value );
-			this.#travel( [ "toGui" ], COLORS.gui ).then( ( ) => this.#showGUI( value ) );
+			this.#travel( [ "dataToChange", "toGui" ], COLORS.gui ).then( ( ) => this.#showGUI( value ) );
 		} );
 
 		/// network side: only what is called with sync = true goes out
 		this.#module.setOutputFn( ( payload ) => {
-			this.#travel( [ "stateToOut", "out" ], COLORS.net ).then( ( ) =>
+			this.#travel( [ "dataToChange", "changeToOut", "out" ], COLORS.net ).then( ( ) =>
 				this.#write( `<b class="net">output</b> ${ payload.command } ${ JSON.stringify( payload.data ) }` )
 			);
 		} );
@@ -75,7 +76,7 @@ class ModuleDemo {
 			data: { value },
 		} ) );
 		this.#write( `<b class="net">input</b> ${ payload.command } ${ JSON.stringify( payload.data ) }` );
-		this.#travel( [ "in", "inToState" ], COLORS.net ).then( ( ) => {
+		this.#travel( [ "in", "inToCommand", "commandToData" ], COLORS.net ).then( ( ) => {
 			this.#module.input( payload );
 			this.#write( `<span class="muted">sync = false: applied, GUI notified, nothing sent back</span>` );
 		} );

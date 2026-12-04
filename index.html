@@ -62,36 +62,46 @@
 	<h2>A synchronizable module</h2>
 	<div class="cols-wide" style="grid-template-columns:1.7fr 1fr;gap:24px">
 		<div>
-			<svg class="diagram module-demo" viewBox="0 0 760 356" aria-label="A module: input, state and output, a GUI listening to it, controls calling it">
+			<svg class="diagram module-demo" viewBox="0 0 760 356" aria-label="A module: input, onCommand, data, onChange and output; a GUI listening to onChange, controls writing the data">
 				<defs>
 					<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1f1e"/></marker>
 					<marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f5e5a"/></marker>
 					<marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f9e44"/></marker>
 					<marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
 				</defs>
-				<rect x="60" y="20" width="400" height="310" rx="14" fill="#efeeea" stroke="#5f5e5a" stroke-width="2"/>
-				<text x="260" y="54" text-anchor="middle" font-size="20" font-weight="600" fill="#1f1f1e">Module</text>
-				<text x="260" y="314" text-anchor="middle" font-size="15" fill="#5f5e5a" font-family="Consolas, monospace">UUID · type · label · lock</text>
+				<rect x="60" y="14" width="400" height="320" rx="14" fill="#efeeea" stroke="#5f5e5a" stroke-width="2"/>
+				<text x="140" y="46" text-anchor="middle" font-size="20" font-weight="600" fill="#1f1f1e">Module</text>
+				<text x="260" y="322" text-anchor="middle" font-size="15" fill="#5f5e5a" font-family="Consolas, monospace">UUID · type · label · lock</text>
 				<rect x="85" y="90" width="110" height="46" rx="8" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
 				<text x="140" y="119" text-anchor="middle" font-size="17">input</text>
 				<rect x="85" y="215" width="110" height="46" rx="8" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
 				<text x="140" y="244" text-anchor="middle" font-size="17">output</text>
-				<ellipse cx="330" cy="175" rx="105" ry="68" fill="#fff" stroke="#5f5e5a" stroke-width="2" stroke-dasharray="7 6"/>
-				<text x="330" y="153" text-anchor="middle" font-size="17">state + logic</text>
-				<text x="330" y="181" text-anchor="middle" font-size="16" font-weight="600" font-family="Consolas, monospace" data-state-value>value = 0.30</text>
-				<text x="330" y="205" text-anchor="middle" font-size="12" fill="#5f5e5a" font-family="Consolas, monospace">updateValue( v, sync )</text>
+
+				<ellipse cx="330" cy="172" rx="118" ry="128" fill="#fff" stroke="#5f5e5a" stroke-width="2" stroke-dasharray="7 6"/>
+				<g font-family="Consolas, monospace" text-anchor="middle">
+					<rect x="268" y="78" width="124" height="34" rx="6" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
+					<text x="330" y="100" font-size="15">onCommand</text>
+					<rect x="262" y="146" width="136" height="52" rx="6" fill="#efeeea" stroke="#1f1f1e" stroke-width="1.5" stroke-dasharray="6 4"/>
+					<text x="330" y="167" font-size="14" font-weight="700" font-family="Inter, sans-serif">DATA</text>
+					<text x="330" y="189" font-size="15" font-weight="600" data-state-value>value = 0.30</text>
+					<rect x="268" y="232" width="124" height="34" rx="6" fill="#fff" stroke="#1f1f1e" stroke-width="1.5"/>
+					<text x="330" y="254" font-size="15">onChange</text>
+				</g>
 
 				<g fill="none" stroke-width="2">
 					<path data-path="in" d="M2,113 L83,113" stroke="#1f1f1e" marker-end="url(#arr)"/>
-					<path data-path="inToState" d="M195,113 C235,100 252,108 264,125" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
-					<path data-path="stateToOut" d="M268,226 C245,242 225,240 197,238" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
+					<path data-path="inToCommand" d="M195,113 C225,110 245,96 266,95" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
+					<path data-path="commandToData" d="M330,112 L330,144" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
+					<path data-path="dataToChange" d="M330,198 L330,230" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
+					<path data-path="changeToOut" d="M268,249 C240,252 220,244 197,240" stroke="#5f5e5a" stroke-dasharray="6 5" marker-end="url(#arrd)"/>
 					<path data-path="out" d="M83,238 L2,238" stroke="#1f1f1e" marker-end="url(#arr)"/>
-					<path data-path="toGui" d="M420,140 C480,100 515,95 546,98" stroke="#2f9e44" marker-end="url(#arrg)"/>
-					<path data-path="fromControls" d="M548,272 C500,272 462,248 426,212" stroke="#e03131" marker-end="url(#arrr)"/>
+					<path data-path="toGui" d="M392,249 C480,249 495,110 546,100" stroke="#2f9e44" stroke-dasharray="6 5" marker-end="url(#arrg)"/>
+					<path data-path="fromControls" d="M548,272 C470,272 450,175 400,172" stroke="#e03131" stroke-dasharray="6 5" marker-end="url(#arrr)"/>
 				</g>
 				<text x="4" y="100" font-size="13" fill="#eb6834">commands</text>
 				<text x="4" y="262" font-size="13" fill="#eb6834">commands</text>
-				<text x="474" y="96" font-size="13" fill="#2f9e44" font-family="Consolas, monospace">onChange</text>
+				<text x="140" y="284" text-anchor="middle" font-size="12" fill="#5f5e5a" font-family="Consolas, monospace">emit if sync</text>
+				<text x="474" y="92" font-size="13" fill="#2f9e44" font-family="Consolas, monospace">listen</text>
 				<text x="470" y="346" font-size="13" fill="#e03131" font-family="Consolas, monospace">setX( v, true )</text>
 
 				<ellipse cx="640" cy="95" rx="92" ry="54" fill="#e7f5ea" stroke="#2f9e44" stroke-width="2"/>
@@ -117,8 +127,9 @@
 				<li><b>commands</b>: named changes, the only thing sent</li>
 				<li>a <b>UUID</b>: the same module on every peer</li>
 				<li><b>its own logic</b>, <b>no interdependence</b> with other modules</li>
-				<li><span class="gui">GUI / views</span> listen: per client</li>
-				<li><span class="ctrl">controls</span> call <code>setX( v, true )</code>: per client</li>
+				<li><code>onCommand</code>: received commands write the data</li>
+				<li><code>onChange</code>: <span class="gui">GUI / views</span> listen, per client</li>
+				<li><span class="ctrl">controls</span> write the data with <code>setX( v, true )</code>, per client</li>
 			</ul>
 			<p style="font-size:0.58em;margin:0.5em 0 0">→ Features fully separated: adding a module touches nothing else.</p>
 			<div class="demo-log module-log" style="height:150px"></div>
