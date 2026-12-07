@@ -1,3 +1,6 @@
 [submodule "SyncModules"]
 	path = SyncModules
 	url = git@github.com:paulviville/SyncModules.git
+[submodule "SyncModules_Monitor"]
+	path = SyncModules_Monitor
+	url = git@github.com:paulviville/SyncModules_Monitor.git

@@ -883,7 +883,80 @@ ModuleTypes.register( ColorModule );</code></pre>
 	<p style="font-size:0.62em;margin-top:1em">Each client picks the views and GUIs it needs; the modules and the payloads are the same everywhere.</p>
 </section>
 
-<!-- ============================================================ 22. Wrap-up -->
+<!-- ============================================================ 22. Monitor: view options -->
+<section data-monitor-views>
+	<div class="kicker">SyncModules_Monitor</div>
+	<h2 style="margin-bottom:0.35em">Monitor: watch a session</h2>
+	<div class="cols-wide" style="gap:24px">
+		<div class="monitor" style="height:490px"></div>
+		<div>
+			<div class="card" data-view-mode="Overview">
+				<h3>Overview</h3>
+				<p>The monitor's own camera, with orbit controls. It is not a module: nothing about it is sent.</p>
+			</div>
+			<div class="card" data-view-mode="Grid">
+				<h3>Grid</h3>
+				<p>Every <code>CameraModule</code> of the instance at once, one labelled tile each.</p>
+			</div>
+			<div class="card" data-view-mode="Follow">
+				<h3>Follow</h3>
+				<p>One <code>CameraModule</code>, full size: here the user's head, so we see what they see.</p>
+			</div>
+		</div>
+	</div>
+	<div class="controls-row">
+		<button data-auto>auto</button>
+		<button data-view-mode="Overview">overview</button>
+		<button data-view-mode="Grid">grid</button>
+		<button data-view-mode="Follow">follow</button>
+		<span>Simulated session: one user and 4 orbiting cameras. Drag to orbit in overview.</span>
+	</div>
+	<aside class="notes">The view options change by themselves: overview, grid, follow. A button stays on its option, auto cycles again. The code is the real MonitorController, only the session is simulated: 4 CameraModules on orbits, and an AvatarModule whose head pose also moves a fifth CameraModule, like the camera of a real client. Follow shows that one.</aside>
+</section>
+
+<!-- ============================================================ 23. Monitor: record and replay -->
+<section data-monitor-replay>
+	<div class="kicker">SyncModules_Monitor</div>
+	<h2 style="margin-bottom:0.35em">Monitor: record and replay</h2>
+	<div class="monitor-replay">
+		<div>
+			<div class="monitor" data-live style="height:335px"></div>
+			<div class="monitor-status" data-record-status></div>
+			<div class="monitor-bar"><div data-record-bar></div></div>
+		</div>
+		<div class="monitor-file" data-file><b>→</b>log.json<br><span data-file-size></span></div>
+		<div>
+			<div class="monitor" data-replay style="height:335px"></div>
+			<div class="monitor-status" data-replay-status></div>
+			<div class="monitor-bar"><div data-replay-bar></div></div>
+		</div>
+	</div>
+	<div class="cols-3" style="margin-top:16px">
+		<div class="card" style="padding:10px 18px">
+			<h3>Record</h3>
+			<p style="margin:0">A snapshot of every module, then each command with its time.</p>
+		</div>
+		<div class="card" style="padding:10px 18px">
+			<h3>Save and load</h3>
+			<p style="margin:0">The log is one json file: save it, load it in any monitor later.</p>
+		</div>
+		<div class="card" style="padding:10px 18px">
+			<h3>Replay</h3>
+			<p style="margin:0">Start, stop, change speed. No rewind: restart from the snapshot.</p>
+		</div>
+	</div>
+	<div class="controls-row">
+		<button data-again>● record again</button>
+		<button data-play>▶ play</button>
+		<span>speed</span>
+		<button data-speed="0.5">0.5×</button>
+		<button data-speed="1">1×</button>
+		<button data-speed="2">2×</button>
+	</div>
+	<aside class="notes">Left: a monitor in overview records the live session for 5 seconds. Right: another monitor in grid loads the log and replays it at half speed, so it lasts 10 seconds; then it starts over. The log holds commands, not video: the replay can be watched from any camera. No rewind because commands only go forward: restart applies the snapshot again. In the real monitor the replay is sent to the instance, every client sees it. Real ModulesLogger and ModulesReplayer, simulated session; the log goes through json without the file dialogs.</aside>
+</section>
+
+<!-- ============================================================ 24. Wrap-up -->
 <section>
 	<div class="kicker">Wrap-up</div>
 	<h2>Summary and next steps</h2>
@@ -938,6 +1011,10 @@ ModuleTypes.register( ColorModule );</code></pre>
 	initSyncDemos( );
 	initModuleDemos( );
 	initSequences( deck );
+	/// loaded apart: without the SyncModules_Monitor submodule the rest of the deck still works
+	import( "./scenes/monitor-demo.js" )
+		.then( ( { initMonitorDemos } ) => initMonitorDemos( deck ) )
+		.catch( error => console.error( "monitor demos not loaded", error ) );
 
 	/// going back to an earlier slide starts it from the top ( no fragments shown )
 	let lastH = deck.getIndices( ).h;

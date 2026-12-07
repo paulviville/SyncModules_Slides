@@ -4,13 +4,13 @@ reveal.js deck explaining SyncModules ( modules, views, GUIs ), the server and p
 
 ## Launch
 
-Clone with the `SyncModules` submodule ( the live demos import `SyncModules/index.js` ):
+Clone with the submodules: `SyncModules` ( imported by the live demos ) and `SyncModules_Monitor` ( imported by the monitor demos, with its own submodules and three.js ):
 
 ```
 git clone --recurse-submodules git@github.com:paulviville/SyncModules_Slides.git
 ```
 
-( or `git submodule update --init` in an existing clone ), then serve this folder:
+( or `git submodule update --init --recursive` in an existing clone ), then serve this folder:
 
 ```
 npx serve .
@@ -18,7 +18,7 @@ npx serve .
 
 and open `http://localhost:3000/`. Opening `index.html` from the file system does not work ( ES modules need http ). reveal.js is loaded from jsDelivr ( pinned 5.1.0 ).
 
-To update the submodule: cd into `SyncModules`, `git fetch ../../SyncModules refactor`, `git checkout FETCH_HEAD`, then `git add SyncModules`.
+To update the submodule: cd into `SyncModules`, `git fetch ../../SyncModules refactor`, `git checkout FETCH_HEAD`, then `git add SyncModules`. Same for `SyncModules_Monitor`, followed by `git submodule update --init` inside it.
 
 Keys: arrows / space, **S** speaker notes, **O** overview, **F** fullscreen.
 
@@ -31,6 +31,8 @@ Keys: arrows / space, **S** speaker notes, **O** overview, **F** fullscreen.
 | `scenes/module-demo.js` | slide 3: one real `ScalarModule`, GUI listening, controls and a controller calling it, commands in and out |
 | `scenes/sequence.js` | slide 8: life cycle played phase by phase ( reveal fragments ), ▶ play all |
 | `scenes/sync-demo.js` | live demo ( slide 13 ): peers with real `ModulesRegistry`s, through a relay with its own copy or peer to peer, late joiner |
+| `scenes/monitor-demo.js` | slides 24 and 25: the real `MonitorController` ( overview, grid, follow ), `ModulesLogger` and `ModulesReplayer` ( 5 s recorded, replayed at 0.5x ) |
+| `scenes/monitor-session.js` | the false session they watch: avatar with a head camera, orbiting cameras, primitives |
 
 ## Placeholders
 

@@ -156,3 +156,25 @@
 
 /* Animated sequence: message items start hidden while a phase plays */
 .reveal svg [data-step] { transition: opacity 0.25s; }
+
+/* Monitor demos: the overlay ( labels, message ) is created by MonitorController */
+.reveal .monitor { position: relative; overflow: hidden; border-radius: 10px; background: #111; box-shadow: 0 0 0 1px var(--line); }
+.reveal .monitor canvas { display: block; }
+.reveal .monitor #monitor-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.reveal .monitor-label { position: absolute; box-sizing: border-box; padding: 3px 9px; font-size: 14px; line-height: 1.4; color: #fff; background: rgba(0, 0, 0, 0.6); border-bottom-right-radius: 6px; white-space: nowrap; }
+.reveal .monitor-message { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 14px; font-size: 16px; color: #ddd; background: rgba(31, 31, 31, 0.8); border: 1px solid #333; border-radius: 6px; }
+.reveal .monitor-message[hidden] { display: none; }
+.reveal .monitor-mode { position: absolute; right: 10px; bottom: 10px; padding: 4px 14px; font-size: 18px; font-weight: 600; line-height: 1.4; color: #fff; background: var(--view); border-radius: 999px; pointer-events: none; }
+.reveal .card[data-view-mode] { padding: 12px 18px; margin-bottom: 12px; transition: box-shadow 0.25s; }
+.reveal .card[data-view-mode] p { margin: 0; }
+.reveal .card[data-view-mode].on { box-shadow: 0 0 0 2px var(--view); }
+.reveal .monitor-replay { display: grid; grid-template-columns: 1fr 96px 1fr; gap: 12px; align-items: center; }
+.reveal .monitor-status { font-size: 0.5em; color: var(--ink-2); margin-top: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reveal .monitor-status.recording { color: var(--ctrl); font-weight: 600; }
+.reveal .monitor-bar { height: 5px; margin-top: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.reveal .monitor-bar div { height: 100%; width: 0; background: var(--view); }
+.reveal .monitor-bar div[data-record-bar] { background: var(--ctrl); }
+.reveal .monitor-file { text-align: center; font-size: 0.46em; line-height: 1.4; color: var(--ink-2); opacity: 0.25; transition: opacity 0.4s; }
+.reveal .monitor-file.on { opacity: 1; }
+.reveal .monitor-file b { display: block; font-size: 2em; line-height: 1.2; color: var(--net); }
+.reveal .controls-row button:disabled { opacity: 0.45; cursor: default; }
