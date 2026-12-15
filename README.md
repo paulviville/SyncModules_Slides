@@ -32,6 +32,7 @@ Keys: arrows / space, **S** speaker notes, **O** overview, **F** fullscreen.
 | `scenes/sequence.js` | slide 8: life cycle played phase by phase ( reveal fragments ), ▶ play all |
 | `scenes/sync-demo.js` | live demo ( slide 13 ): peers with real `ModulesRegistry`s, through a relay with its own copy or peer to peer, late joiner |
 | `scenes/monitor-demo.js` | slides 24 and 25: the real `MonitorController` ( overview, grid, follow ), `ModulesLogger` and `ModulesReplayer` ( 5 s recorded, replayed at 0.5x ) |
+| benchmark slides ( between `<!-- bench:start -->` and `<!-- bench:end -->` ) | codec size and CPU, LAN end to end and server stress at 35 / 50 / 64 Hz; generated, do not edit: `node slides.js <path to this index.html>` in `SyncModules_Bench` |
 | `scenes/monitor-session.js` | the false session they watch: avatar with a head camera, orbiting cameras, primitives |
 
 ## Placeholders
